@@ -1,0 +1,148 @@
+{% extends "layout.jinja" %}
+
+{% set active_page = 'utils' %}
+
+{% block content %}
+<div class="container-page max-w-7xl">
+    <nav class="text-sm mb-6 text-text-tertiary" aria-label="Breadcrumb">
+        <a href="/utils/" class="hover:text-primary-400">Utilities</a>
+        <span class="mx-2">/</span>
+        <span class="text-text-primary">Scheduling Overview</span>
+    </nav>
+
+    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between mb-6">
+        <div>
+            <h1 class="text-3xl font-bold text-text-primary">Scheduling Overview</h1>
+        </div>
+        <a href="/utils/" class="btn-secondary inline-flex items-center w-fit">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/>
+            </svg>
+            Back to Utilities
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+        <div class="card">
+            <div class="card-body py-4">
+                <div class="text-sm text-text-secondary">Total schedules</div>
+                <div class="text-3xl font-semibold text-text-primary mt-1">{{ total_count }}</div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body py-4">
+                <div class="text-sm text-text-secondary">Enabled</div>
+                <div class="text-3xl font-semibold text-success-400 mt-1">{{ enabled_count }}</div>
+            </div>
+        </div>
+        <div class="card">
+            <div class="card-body py-4">
+                <div class="text-sm text-text-secondary">Sources</div>
+                <div class="text-3xl font-semibold text-info-400 mt-1">{{ sections|length }}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="space-y-6">
+        {% for section in sections %}
+        <section class="card">
+            <div class="px-6 py-4 border-b border-border-subtle flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-bg-elevated-2 border border-border-default rounded-lg">
+                        <svg class="w-5 h-5 text-primary-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3M5 11h14M5 19h14a2 2 0 002-2v-6H3v6a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h2 class="text-xl font-semibold text-text-primary">{{ section.title }}</h2>
+                        <div class="mt-1">
+                            {% if section.status == 'error' %}
+                                <span class="badge-danger text-xs">{{ section.status_label }}</span>
+                            {% elif section.status == 'warning' %}
+                                <span class="badge-warning text-xs">{{ section.status_label }}</span>
+                            {% elif section["items"]|length > 0 %}
+                                <span class="badge-success text-xs">{{ section.status_label }}</span>
+                            {% else %}
+                                <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-bg-elevated-3 text-text-secondary border border-border-default">{{ section.status_label }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ section.owner_url }}" class="btn-secondary inline-flex items-center w-fit">
+                    {{ section.owner_label }}
+                    <svg class="w-4 h-4 ml-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                    </svg>
+                </a>
+            </div>
+
+            {% if section.message %}
+            <div class="mx-6 mt-4 bg-warning-900/20 border border-warning-700 text-warning-300 px-4 py-3 rounded-lg text-sm">
+                {{ section.message }}
+            </div>
+            {% endif %}
+
+            <div class="p-6">
+                {% if section["items"] %}
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-border-subtle">
+                        <thead>
+                            <tr class="bg-bg-elevated-2">
+                                <th class="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Name</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Target</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Schedule</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Status</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Details</th>
+                                <th class="px-4 py-3 text-left text-xs font-medium text-text-secondary uppercase tracking-wider">Page</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-border-subtle">
+                            {% for item in section["items"] %}
+                            <tr class="hover:bg-bg-elevated-2 transition-colors">
+                                <td class="px-4 py-4 text-sm font-medium text-text-primary whitespace-nowrap">{{ item.name }}</td>
+                                <td class="px-4 py-4 text-sm text-text-secondary font-mono min-w-48">{{ item.target }}</td>
+                                <td class="px-4 py-4 text-sm text-warning-400 font-mono whitespace-nowrap">{{ item.schedule }}</td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    {% if item.status == 'Enabled' %}
+                                        <span class="badge-success text-xs">Enabled</span>
+                                    {% elif item.status == 'Disabled' %}
+                                        <span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-bg-elevated-3 text-text-secondary border border-border-default">Disabled</span>
+                                    {% else %}
+                                        <span class="badge-info text-xs">{{ item.status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="px-4 py-4 text-sm text-text-tertiary min-w-48">{{ item.details }}</td>
+                                <td class="px-4 py-4 whitespace-nowrap">
+                                    <a href="{{ item.url }}" class="text-info-400 hover:text-info-300 transition-colors inline-flex items-center" title="Open source page">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h4m0 0v4m0-4L7 17"/>
+                                        </svg>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-8">
+                    <div class="text-text-tertiary mb-3">
+                        <svg class="mx-auto h-10 w-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3M5 11h14M5 19h14a2 2 0 002-2v-6H3v6a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <h3 class="text-base font-medium text-text-primary">No scheduled entries</h3>
+                    <a href="{{ section.owner_url }}" class="text-primary-400 hover:text-primary-300 text-sm mt-2 inline-flex items-center">
+                        {{ section.owner_label }}
+                        <svg class="w-4 h-4 ml-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
